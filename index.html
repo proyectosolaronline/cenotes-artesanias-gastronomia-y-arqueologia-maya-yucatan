@@ -419,6 +419,15 @@
     .fab-mapa:hover .fab-tooltip { opacity:1; }
   }
 </style>
+ <style>
+  body::before {
+    content:""; position:fixed; inset:0; z-index:-1;
+    pointer-events:none;
+    background:
+      linear-gradient(rgba(10,14,23,.45), rgba(10,14,23,.45)),
+      url('imagen/fondo.jpg') center/cover no-repeat;
+  }
+</style>
 </head>
 <body>
 
