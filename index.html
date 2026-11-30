@@ -419,7 +419,8 @@
     .fab-mapa:hover .fab-tooltip { opacity:1; }
   }
 </style>
- <style>
+<link rel="preload" as="image" href="Imagen/fondo.jpg">
+<style>
   body::before {
     content:""; position:fixed; inset:0; z-index:-1;
     pointer-events:none;
@@ -427,6 +428,14 @@
       linear-gradient(rgba(10,14,23,.45), rgba(10,14,23,.45)),
       url('Imagen/fondo.jpg') center/cover no-repeat;
   }
+  /* Portada: se ve 2 s y se desvanece */
+  body::after {
+    content:""; position:fixed; inset:0; z-index:99999;
+    background:#0A0E17 url('Imagen/fondo.jpg') center/cover no-repeat;
+    animation:salirIntro .5s ease 2s forwards;
+  }
+  @keyframes salirIntro { to { opacity:0; visibility:hidden; } }
+  @media print { body::after { display:none; } }
 </style>
 </head>
 <body>
