@@ -3119,8 +3119,8 @@ function resumenPost(d){
 }
 
 // ===== CARRUSEL: cambia la foto de cada publicación cada 5 segundos =====
-const SEGUNDOS_FOTO = 3;
-const SEGUNDOS_VACIO = 1;     // recuadro vacío entre foto y foto, para ver el fondo
+const SEGUNDOS_FOTO = 2;
+const SEGUNDOS_VACIO = .50;     // recuadro vacío entre foto y foto, para ver el fondo
 const postsVisibles = new Set();
 const observador = 'IntersectionObserver' in window
   ? new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? postsVisibles.add(e.target) : postsVisibles.delete(e.target)), { threshold:0.25 })
