@@ -3202,14 +3202,14 @@ function textoBusqueda(n){
   const fotosTxt = (n.fotos||[]).map(f => f && f.descripcion ? f.descripcion : '').join(' ');
   return [n.nombre, n.descripcion, n.slogan, fotosTxt].join(' ').toLowerCase();
 }
-
 async function cargarNegocios(){
   document.getElementById('contador').textContent = 'Cargando negocios...';
+  try { const c=JSON.parse(localStorage.getItem('negocios_cache')||'null'); if(c&&c.d){ negocios=c.d; renderizarGrid(); } }catch(e){}
   try {
-    const result = await callAPI('obtenerNegocios');
+    const [result] = await Promise.all([callAPI('obtenerNegocios'), cargarRepos()]);
     if (result.success) {
       negocios = (result.negocios||[]).filter(n => esActivo(n.activo) && /yucatan/i.test(String(n.nombre||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')));
-      await cargarRepos();
+      try{ localStorage.setItem('negocios_cache', JSON.stringify({t:Date.now(), d:negocios})); }catch(e){}
       renderizarGrid();
     } else {
       document.getElementById('contador').textContent = 'Error al cargar negocios';
