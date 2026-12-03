@@ -3399,5 +3399,14 @@ document.getElementById('modalMapaOverlay').addEventListener('click', function(e
 
 cargarNegocios();
 </script>
+ <script>
+  function activarPantallaCompleta() {
+    var el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) {
+      el.requestFullscreen().catch(function (e) { console.log(e.message); });
+    }
+  }
+  document.addEventListener('click', activarPantallaCompleta);
+ </script>
 </body>
 </html>
