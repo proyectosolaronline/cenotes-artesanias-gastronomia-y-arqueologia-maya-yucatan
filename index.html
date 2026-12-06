@@ -3399,14 +3399,144 @@ document.getElementById('modalMapaOverlay').addEventListener('click', function(e
 
 cargarNegocios();
 </script>
- <script>
-  function activarPantallaCompleta() {
-    var el = document.documentElement;
-    if (!document.fullscreenElement && el.requestFullscreen) {
-      el.requestFullscreen().catch(function (e) { console.log(e.message); });
-    }
+<style id="promos-directorio">
+#promoBox{display:none;max-width:480px;margin:0 auto;padding:10px 10px 0}
+#promoBox.hay{display:block}
+#promoBox h2{font-size:14px;color:#00D4FF;margin:0 0 8px}
+#promoTira{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#promoTira::-webkit-scrollbar{display:none}
+.promo-card{flex:0 0 78%;scroll-snap-align:center;background:#1A1A2E;border:1px solid #2A2A4A;border-radius:16px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.promo-card img{width:100%;height:150px;object-fit:cover;display:block;background:#0D1117}
+.promo-card .pc-t{padding:8px 12px 10px}
+.promo-card .pc-t b{display:block;font-size:14px;color:#fff}
+.promo-card .pc-t span{font-size:12px;color:#00D4FF}
+#promoPuntos{display:flex;gap:6px;justify-content:center;margin-top:8px}
+#promoPuntos i{width:7px;height:7px;border-radius:50%;background:#444}
+#promoPuntos i.activo{background:#00D4FF}
+.promo-ficha{background:#1A1A2E;width:100%;max-width:520px;margin:auto;max-height:100%;overflow-y:auto;border-radius:16px;padding-bottom:16px}
+.promo-ficha img{width:100%;max-height:55vh;object-fit:contain;display:block;background:#000}
+.promo-ficha .pf-b{padding:14px 16px 4px;color:#B8C0CC;line-height:1.5}
+.promo-ficha h3{font-size:18px;color:#fff;margin-bottom:4px}
+.promo-ficha .pf-n{font-size:13px;color:#00D4FF;margin-bottom:8px}
+.promo-ficha .pf-btns{display:flex;gap:10px;padding:10px 16px 0}
+.promo-ficha .pf-btns button{flex:1;min-height:46px;border:0;border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;color:#fff}
+#pfRegresar{background:#333}
+#pfIr{background:linear-gradient(135deg,#7B2FF7,#FF00E5)}
+#fsConfirm{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));max-width:420px;margin:0 auto;z-index:3000;background:#000;border:1px solid #00D4FF;color:#fff;border-radius:14px;padding:14px;text-align:center;font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.6)}
+#fsConfirm div{display:flex;gap:10px;margin-top:10px}
+#fsConfirm button{flex:1;min-height:42px;border-radius:10px;border:0;font-weight:700;font-size:14px;cursor:pointer}
+#fsSi{background:#25D366;color:#fff}
+#fsNo{background:#333;color:#ccc}
+</style>
+<div class="modal-overlay" id="modalPromo"><div class="promo-ficha" id="promoFicha"></div></div>
+<script id="promosYPantallaCompleta">
+/* ===== 1) PRODUCTOS EN PROMOCIÓN: la descripción de la foto empieza con "#" ===== */
+(function(){
+  var SEGUNDOS = 4, lista = [], idx = 0, pausa = 0;
+  function esPromo(f){ return f && f.url && String(f.descripcion || '').trim().charAt(0) === '#'; }
+  function textos(f){
+    var t = String(f.descripcion || '').trim().replace(/^#+\s*/, '');
+    var p = t.split(/[#&]/);
+    return { titulo: (p[0] || '').trim(), desc: p.slice(1).join(' ').replace(/\s+/g, ' ').trim() };
   }
-  document.addEventListener('click', activarPantallaCompleta);
- </script>
+  function pintar(){
+    var box = document.getElementById('promoBox');
+    if(!box){
+      box = document.createElement('div'); box.id = 'promoBox';
+      box.innerHTML = '<h2>🔥 Productos en promoción</h2><div id="promoTira"></div><div id="promoPuntos"></div>';
+      var c = document.querySelector('.contenedor');
+      c.parentNode.insertBefore(box, c);
+      var tira = box.querySelector('#promoTira');
+      ['touchstart','pointerdown','wheel'].forEach(function(ev){ tira.addEventListener(ev, function(){ pausa = Date.now() + 8000; }, {passive:true}); });
+      tira.addEventListener('scroll', function(){
+        var k = Math.round(tira.scrollLeft / (tira.scrollWidth / Math.max(1, lista.length)));
+        marcar(k);
+      }, {passive:true});
+    }
+    lista = [];
+    (window.negocios || negocios || []).forEach(function(n){
+      var fotos = (n.fotos || []).filter(function(f){ return f && f.url; });
+      for(var i = 0; i < fotos.length; i++){ if(esPromo(fotos[i])){ lista.push({ n: n, f: fotos[i] }); break; } }  // 1 promoción por negocio
+    });
+    box.classList.toggle('hay', lista.length > 0);
+    var tira2 = box.querySelector('#promoTira');
+    tira2.textContent = '';
+    lista.forEach(function(x, k){
+      var t = textos(x.f), card = document.createElement('div'), img = document.createElement('img'), tt = document.createElement('div');
+      card.className = 'promo-card';
+      img.src = x.f.url; img.alt = t.titulo; img.loading = 'lazy'; img.draggable = false;
+      tt.className = 'pc-t';
+      var b = document.createElement('b'); b.textContent = t.titulo || 'Promoción';
+      var s = document.createElement('span'); s.textContent = nombreVisible(x.n.nombre);
+      tt.appendChild(b); tt.appendChild(s); card.appendChild(img); card.appendChild(tt);
+      card.onclick = function(){ abrir(k); };
+      tira2.appendChild(card);
+    });
+    var pts = box.querySelector('#promoPuntos'); pts.textContent = '';
+    if(lista.length > 1) lista.forEach(function(_, k){ var i = document.createElement('i'); if(k === 0) i.className = 'activo'; pts.appendChild(i); });
+    idx = 0; tira2.scrollLeft = 0;
+  }
+  function marcar(k){
+    var pts = document.querySelectorAll('#promoPuntos i');
+    for(var i = 0; i < pts.length; i++) pts[i].classList.toggle('activo', i === k);
+    idx = k;
+  }
+  function abrir(k){
+    var x = lista[k]; if(!x) return;
+    var t = textos(x.f), ov = document.getElementById('modalPromo'), fi = document.getElementById('promoFicha');
+    fi.textContent = '';
+    var img = document.createElement('img'); img.src = x.f.url; img.alt = t.titulo;
+    var cuerpo = document.createElement('div'); cuerpo.className = 'pf-b';
+    var h = document.createElement('h3'); h.textContent = t.titulo || 'Promoción';
+    var nn = document.createElement('div'); nn.className = 'pf-n'; nn.textContent = nombreVisible(x.n.nombre);
+    var d = document.createElement('p'); d.textContent = t.desc;
+    cuerpo.appendChild(h); cuerpo.appendChild(nn); if(t.desc) cuerpo.appendChild(d);
+    var bt = document.createElement('div'); bt.className = 'pf-btns';
+    var r = document.createElement('button'); r.type = 'button'; r.id = 'pfRegresar'; r.textContent = '← Regresar';
+    var ir = document.createElement('button'); ir.type = 'button'; ir.id = 'pfIr'; ir.textContent = '🌐 Ir a webapp';
+    r.onclick = cerrar;
+    ir.onclick = function(){ window.open(urlLanding(x.n), '_blank'); };
+    bt.appendChild(r); bt.appendChild(ir);
+    fi.appendChild(img); fi.appendChild(cuerpo); fi.appendChild(bt);
+    ov.classList.add('active'); pausa = Date.now() + 60000;
+  }
+  function cerrar(){ document.getElementById('modalPromo').classList.remove('active'); pausa = Date.now() + 8000; }
+  document.getElementById('modalPromo').addEventListener('click', function(e){ if(e.target === this) cerrar(); });
+  // Se vuelve a pintar cada vez que el directorio pinta sus negocios
+  var original = renderizarGrid;
+  renderizarGrid = function(){ original.apply(this, arguments); try{ pintar(); }catch(e){} };
+  try{ pintar(); }catch(e){}
+  // Avance automático
+  setInterval(function(){
+    if(lista.length < 2 || Date.now() < pausa || document.hidden) return;
+    var tira = document.getElementById('promoTira'); if(!tira) return;
+    var k = (idx + 1) % lista.length;
+    tira.scrollTo({ left: k * (tira.scrollWidth / lista.length), behavior: 'smooth' });
+    marcar(k);
+  }, SEGUNDOS * 1000);
+})();
+
+/* ===== 2) PANTALLA COMPLETA: pide confirmación (una vez por visita) ===== */
+(function(){
+  var yaPregunto = false;
+  try{ yaPregunto = sessionStorage.getItem('fsPregunto') === '1'; }catch(e){}
+  if(yaPregunto || !document.documentElement.requestFullscreen) return;
+  function preguntar(){
+    document.removeEventListener('click', preguntar, true);
+    if(document.fullscreenElement) return;
+    try{ sessionStorage.setItem('fsPregunto', '1'); }catch(e){}
+    var c = document.createElement('div'); c.id = 'fsConfirm';
+    c.innerHTML = '¿Ver el directorio en pantalla completa?<div><button type="button" id="fsNo">No, gracias</button><button type="button" id="fsSi">Sí</button></div>';
+    document.body.appendChild(c);
+    c.querySelector('#fsNo').onclick = function(){ c.remove(); };
+    c.querySelector('#fsSi').onclick = function(){
+      c.remove();
+      document.documentElement.requestFullscreen().catch(function(e){ console.log(e.message); });
+    };
+  }
+  document.addEventListener('click', preguntar, true);
+})();
+</script>
+
 </body>
 </html>
