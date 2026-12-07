@@ -3601,7 +3601,47 @@ cargarNegocios();
 })();
 </script>
 
-
+<script id="origen-similares">
+(function(){
+  var q = new URLSearchParams(location.search);
+  var oid = (q.get('origen') || '').trim().toLowerCase();
+  var onom = (q.get('n') || '').trim().toLowerCase();
+  if(!oid && !onom) return;
+  var PARO = 'para con una las los del por que como sus mas este esta estos estas desde hasta entre sobre todo toda todos todas tienes hacemos hecho nuestro nuestra yucatan'.split(' ');
+  function limpia(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  function palabras(n){
+    var fotos = (n.fotos || []).map(function(f){ return f && f.descripcion ? f.descripcion : ''; }).join(' ');
+    var t = limpia([nombreVisible(n.nombre), n.descripcion, n.slogan, fotos].join(' ')).split(/[^a-z0-9]+/);
+    var set = {};
+    t.forEach(function(w){ if(w.length >= 4 && PARO.indexOf(w) < 0) set[w] = 1; });
+    return set;
+  }
+  var base = negociosVisibles;
+  negociosVisibles = function(term){
+    var lista = base(term);
+    if(term || ubic) return lista;
+    var o = null;
+    for(var i = 0; i < lista.length; i++){
+      var n = lista[i];
+      if((oid && String(n.id || '').trim().toLowerCase() === oid) || (!oid && onom && limpia(nombreVisible(n.nombre)) === limpia(onom))){ o = n; break; }
+    }
+    if(!o && onom){
+      for(var j = 0; j < lista.length; j++){ if(limpia(nombreVisible(lista[j].nombre)) === limpia(onom)){ o = lista[j]; break; } }
+    }
+    if(!o) return lista;
+    var po = palabras(o);
+    var pun = lista.map(function(n, k){
+      if(n === o) return {n: n, s: 1e6, k: k};
+      var p = palabras(n), s = 0;
+      for(var w in p){ if(po[w]) s++; }
+      return {n: n, s: s, k: k};
+    });
+    pun.sort(function(a, b){ return b.s - a.s || a.k - b.k; });
+    return pun.map(function(x){ return x.n; });
+  };
+  if(typeof renderizarGrid === 'function' && negocios && negocios.length) renderizarGrid();
+})();
+</script>
 
 </body>
 </html>
