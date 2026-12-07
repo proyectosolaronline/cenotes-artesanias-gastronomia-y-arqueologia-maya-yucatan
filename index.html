@@ -3399,21 +3399,25 @@ document.getElementById('modalMapaOverlay').addEventListener('click', function(e
 
 cargarNegocios();
 </script>
- <style id="promos-directorio">
+<style id="promos-directorio">
 #promoBox{display:none;max-width:480px;margin:0 auto;padding:10px 10px 6px}
 #promoBox.hay{display:block}
-#promoBox h2{font-size:14px;color:#00D4FF;margin:0 0 6px;text-align:center}
-#promoArco{position:relative;height:166px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.pa-item{position:absolute;left:50%;top:8px;width:104px;height:104px;padding:0;border-radius:16px;overflow:hidden;border:2px solid #2A2A4A;background:#0D1117;cursor:pointer;transition:transform .45s ease,opacity .45s ease,border-color .3s;-webkit-tap-highlight-color:transparent}
+#promoBox h2{font-size:14px;color:#00D4FF;margin:0 0 4px;text-align:center}
+#promoOcultar{display:block;margin:0 auto 6px;min-height:34px;padding:0 16px;border-radius:999px;border:1px solid #00D4FF;background:transparent;color:#00D4FF;font-size:12px;font-weight:700;cursor:pointer}
+#promoLbl{display:none;font-size:10px;text-align:center;opacity:.7;letter-spacing:.3px;color:#B8C0CC}
+#promoTira{display:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:8px 6px 10px;scrollbar-width:none}
+#promoTira::-webkit-scrollbar{display:none}
+.pa-mini{flex:0 0 auto;scroll-snap-align:center;width:52px;height:62px;padding:3px 3px 10px;border:0;border-radius:2px;background:#f5f1e6;box-shadow:0 3px 8px rgba(0,0,0,.6);cursor:pointer}
+.pa-mini img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+#promoArco{position:relative;height:254px;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden}
+.pa-item{position:absolute;left:50%;top:0;width:58px;height:68px;padding:4px 4px 12px;border-radius:2px;border:0;background:#f5f1e6;box-shadow:0 4px 10px rgba(0,0,0,.6);cursor:pointer;transition:transform .45s ease,opacity .45s ease,box-shadow .3s;-webkit-tap-highlight-color:transparent}
 .pa-item img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.pa-item.centro{border-color:#00D4FF;box-shadow:0 0 18px rgba(0,212,255,.55)}
-.pa-flecha{position:absolute;top:38px;z-index:20;width:34px;height:34px;border-radius:50%;border:1px solid #00D4FF;background:rgba(0,0,0,.65);color:#00D4FF;font-size:14px;cursor:pointer;padding:0}
-#paIzq{left:2px}#paDer{right:2px}
-#promoInfo{background:#1A1A2E;border:1px solid #2A2A4A;border-radius:14px;padding:10px 12px;margin-top:4px;cursor:pointer;text-align:center}
-#promoInfo b{display:block;font-size:15px;color:#fff}
-#promoInfo .pi-n{display:block;font-size:12px;color:#00D4FF;margin:2px 0 4px}
-#promoInfo .pi-d{font-size:12px;color:#B8C0CC;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#piIr{margin-top:8px;min-height:38px;padding:0 16px;border:0;border-radius:10px;background:linear-gradient(135deg,#7B2FF7,#FF00E5);color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+.pa-item.centro{box-shadow:0 0 0 2px #00D4FF,0 0 16px rgba(0,212,255,.8)}
+#promoGrande{position:absolute;left:50%;top:114px;width:120px;height:132px;margin-left:-60px;padding:0;background:#0D1117;border:0;border-bottom:16px solid #f5f1e6;outline:6px solid #f5f1e6;outline-offset:-1px;border-radius:2px;box-shadow:0 8px 20px rgba(0,0,0,.65);cursor:pointer}
+#promoGrande img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.pa-flecha{position:absolute;top:180px;z-index:20;width:32px;height:32px;border-radius:50%;border:1px solid #00D4FF;background:rgba(0,0,0,.65);color:#00D4FF;font-size:13px;cursor:pointer;padding:0}
+#paIzq{left:0}#paDer{right:0}
+#promoDesc{font-size:13px;color:#B8C0CC;line-height:1.45;text-align:center;padding:4px 14px 0;cursor:pointer;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .promo-ficha{background:#1A1A2E;width:100%;max-width:520px;margin:auto;max-height:100%;overflow-y:auto;border-radius:16px;padding-bottom:16px}
 .promo-ficha img{width:100%;max-height:55vh;object-fit:contain;display:block;background:#000}
 .promo-ficha .pf-b{padding:14px 16px 4px;color:#B8C0CC;line-height:1.5}
@@ -3445,7 +3449,7 @@ cargarNegocios();
     var p = t.split(/[#&]/);
     return { titulo: (p[0] || '').trim(), desc: p.slice(1).join(' ').replace(/\s+/g, ' ').trim() };
   }
-  var items = [], arrastro = false;
+  var items = [], minis = [], arrastro = false, oculto = false, tReap = null, REAPARECE = 60;  // segundos para que el arco reaparezca solo
   function ir(k, manual){
     if(!lista.length) return;
     idx = (k + lista.length) % lista.length;
@@ -3453,35 +3457,53 @@ cargarNegocios();
     if(manual) pausa = Date.now() + 8000;
   }
   function posicionar(){
-    var n = lista.length;
+    var n = lista.length, R = 128, CY = 178, PASO = 28;
     for(var k = 0; k < items.length; k++){
       var d = k - idx;
       if(d > n / 2) d -= n;
       if(d < -n / 2) d += n;
       var ad = Math.abs(d), el = items[k];
-      if(ad > 2){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; el.style.transform = 'translate(-50%,0) scale(.3)'; el.classList.remove('centro'); continue; }
-      var ang = d * 30 * Math.PI / 180, x = 120 * Math.sin(ang), y = 120 * (1 - Math.cos(ang)), sc = [1, .76, .56][ad];
-      el.style.opacity = String([1, .85, .6][ad]); el.style.pointerEvents = 'auto';
+      if(ad > 3){ el.style.opacity = '0'; el.style.pointerEvents = 'none'; continue; }
+      var ang = (90 - d * PASO) * Math.PI / 180;
+      var x = R * Math.cos(ang), y = CY - R * Math.sin(ang);
+      el.style.opacity = String([1, .9, .75, .6][ad]); el.style.pointerEvents = 'auto';
       el.style.zIndex = String(10 - ad);
-      el.style.transform = 'translate(-50%,0) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + (d * 12) + 'deg) scale(' + sc + ')';
+      el.style.transform = 'translate(' + (x - 29).toFixed(1) + 'px,' + (y - 34).toFixed(1) + 'px) rotate(' + (d * PASO * 0.6).toFixed(1) + 'deg) scale(' + (d === 0 ? 1.3 : 1) + ')';
       el.classList.toggle('centro', d === 0);
     }
     var x2 = lista[idx]; if(!x2) return;
     var t = textos(x2.f);
-    document.getElementById('piT').textContent = t.titulo || 'Promoción';
-    document.getElementById('piN').textContent = nombreVisible(x2.n.nombre);
-    document.getElementById('piD').textContent = t.desc;
+    document.querySelector('#promoGrande img').src = x2.f.url;
+    document.getElementById('promoDesc').textContent = t.desc || t.titulo;
+  }
+  function vista(){
+    var q = function(i){ return document.getElementById(i); };
+    q('promoCuerpo').style.display = oculto ? 'none' : '';
+    q('promoTira').style.display = oculto ? 'flex' : 'none';
+    q('promoLbl').style.display = oculto ? 'block' : 'none';
+    q('promoTit').style.display = oculto ? 'none' : '';
+    q('promoOcultar').style.display = oculto ? 'none' : '';
+  }
+  function mostrar(k){
+    clearTimeout(tReap); oculto = false;
+    if(typeof k === 'number') idx = k;
+    vista(); posicionar();
+  }
+  function ocultar(){
+    oculto = true; vista();
+    clearTimeout(tReap); tReap = setTimeout(function(){ mostrar(); }, REAPARECE * 1000);
   }
   function pintar(){
     var box = document.getElementById('promoBox');
     if(!box){
       box = document.createElement('div'); box.id = 'promoBox';
-      box.innerHTML = '<h2>🔥 Productos en promoción</h2><div id="promoArco"><button type="button" class="pa-flecha" id="paIzq" aria-label="Anterior">◀</button><button type="button" class="pa-flecha" id="paDer" aria-label="Siguiente">▶</button></div><div id="promoInfo"><b id="piT"></b><span class="pi-n" id="piN"></span><div class="pi-d" id="piD"></div><button type="button" id="piIr">🌐 Ir a webapp</button></div>';
+      box.innerHTML = '<h2 id="promoTit">🔥 Productos en promoción</h2><button type="button" id="promoOcultar">Ocultar promociones</button><p id="promoLbl">Promociones disponibles</p><div id="promoTira"></div><div id="promoCuerpo"><div id="promoArco"><button type="button" class="pa-flecha" id="paIzq" aria-label="Anterior">◀</button><button type="button" class="pa-flecha" id="paDer" aria-label="Siguiente">▶</button><button type="button" id="promoGrande" aria-label="Ver producto"><img alt=""></button></div><div id="promoDesc"></div></div>';
       var c = document.querySelector('.contenedor');
       c.parentNode.insertBefore(box, c);
       var arco = box.querySelector('#promoArco'), x0 = null;
       box.querySelector('#paIzq').onclick = function(){ ir(idx - 1, true); };
       box.querySelector('#paDer').onclick = function(){ ir(idx + 1, true); };
+      box.querySelector('#promoOcultar').onclick = ocultar;
       arco.addEventListener('pointerdown', function(e){ x0 = e.clientX; arrastro = false; pausa = Date.now() + 8000; });
       arco.addEventListener('pointerup', function(e){
         if(x0 === null) return;
@@ -3489,8 +3511,8 @@ cargarNegocios();
         if(Math.abs(dx) > 30){ arrastro = true; ir(dx < 0 ? idx + 1 : idx - 1, true); setTimeout(function(){ arrastro = false; }, 350); }
       });
       arco.addEventListener('pointercancel', function(){ x0 = null; });
-      box.querySelector('#promoInfo').onclick = function(){ abrir(idx); };
-      box.querySelector('#piIr').onclick = function(e){ e.stopPropagation(); var x = lista[idx]; if(x) window.open(urlLanding(x.n), '_blank'); };
+      box.querySelector('#promoGrande').onclick = function(){ if(!arrastro) abrir(idx); };
+      box.querySelector('#promoDesc').onclick = function(){ abrir(idx); };
     }
     lista = [];
     (window.negocios || negocios || []).forEach(function(n){
@@ -3504,18 +3526,23 @@ cargarNegocios();
       var tf = 0; (negocios || []).forEach(function(n){ tf += (n.fotos || []).length; });
       dbg.textContent = 'negocios: ' + (negocios || []).length + ' | fotos: ' + tf + ' | promos: ' + lista.length;
     }
-    var arco2 = box.querySelector('#promoArco');
+    var arco2 = box.querySelector('#promoArco'), tira = box.querySelector('#promoTira');
     items.forEach(function(el){ el.remove(); }); items = [];
+    tira.textContent = '';
     lista.forEach(function(x, k){
       var el = document.createElement('button'); el.type = 'button'; el.className = 'pa-item';
       var img = document.createElement('img'); img.src = x.f.url; img.alt = textos(x.f).titulo; img.draggable = false;
       el.appendChild(img);
       el.onclick = function(){ if(arrastro) return; if(k === idx) abrir(k); else ir(k, true); };
       arco2.appendChild(el); items.push(el);
+      var m = document.createElement('button'); m.type = 'button'; m.className = 'pa-mini'; m.setAttribute('aria-label', 'Ver promoción');
+      var im2 = document.createElement('img'); im2.src = x.f.url; im2.alt = ''; im2.draggable = false;
+      m.appendChild(im2); m.onclick = function(){ mostrar(k); };
+      tira.appendChild(m);
     });
     box.querySelector('#paIzq').style.display = box.querySelector('#paDer').style.display = lista.length > 1 ? '' : 'none';
     if(idx >= lista.length) idx = 0;
-    posicionar();
+    vista(); posicionar();
   }
   function abrir(k){
     var x = lista[k]; if(!x) return;
@@ -3544,7 +3571,7 @@ cargarNegocios();
   try{ pintar(); }catch(e){}
   // Avance automático
   setInterval(function(){
-    if(lista.length < 2 || Date.now() < pausa || document.hidden) return;
+    if(lista.length < 2 || oculto || Date.now() < pausa || document.hidden) return;
     ir(idx + 1, false);
   }, SEGUNDOS * 1000);
 })();
@@ -3569,6 +3596,7 @@ cargarNegocios();
   document.addEventListener('click', preguntar, true);
 })();
 </script>
+
 
 </body>
 </html>
