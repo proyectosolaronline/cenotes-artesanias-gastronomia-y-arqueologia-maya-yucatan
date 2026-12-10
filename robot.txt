@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://proyectosolaronline.github.io/cenotes-artesanias-gastronomia-y-arqueologia-maya-yucatan/sitemap.xml
