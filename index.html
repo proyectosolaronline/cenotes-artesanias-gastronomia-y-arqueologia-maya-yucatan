@@ -3235,7 +3235,7 @@ async function cargarNegocios(){
       try{ localStorage.setItem('negocios_cache', JSON.stringify({t:Date.now(), d:negocios})); }catch(e){}
       renderizarGrid();
     } else {
-      document.getElementById('contador').textContent = 'Error al cargar negocios';
+      <div class="card-tit"><h3><a href="${urlLanding(n)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit;text-decoration:none">${escHTML(nombreVisible(n.nombre))}</a></h3>${esDelivery(n)?'<span class="badge-del">🛵 Delivery</span>':''}${ubic?`<div class="card-dist">📡 a ${fmtDist(distKm(n))}</div>`:''}</div>
     }
   } catch(e) {
     document.getElementById('contador').textContent = 'Error de conexión';
