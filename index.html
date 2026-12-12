@@ -3235,7 +3235,7 @@ async function cargarNegocios(){
       try{ localStorage.setItem('negocios_cache', JSON.stringify({t:Date.now(), d:negocios})); }catch(e){}
       renderizarGrid();
     } else {
-      <div class="card-tit"><h3><a href="${urlLanding(n)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit;text-decoration:none">${escHTML(nombreVisible(n.nombre))}</a></h3>${esDelivery(n)?'<span class="badge-del">🛵 Delivery</span>':''}${ubic?`<div class="card-dist">📡 a ${fmtDist(distKm(n))}</div>`:''}</div>
+            document.getElementById('contador').textContent = 'Error al cargar negocios';
     }
   } catch(e) {
     document.getElementById('contador').textContent = 'Error de conexión';
@@ -3258,7 +3258,7 @@ function renderizarGrid(){
     <div class="post" onclick="window.open('${urlLanding(n)}','_blank')">
       <div class="post-head">
         ${n.logo ? `<img class="card-logo" src="${escHTML(n.logo)}" alt="" onerror="this.outerHTML='<div class=&quot;card-logo card-logo-vacio&quot;>🏪</div>'">` : `<div class="card-logo card-logo-vacio">🏪</div>`}
-        <div class="card-tit"><h3>${escHTML(nombreVisible(n.nombre))}</h3>${esDelivery(n)?'<span class="badge-del">🛵 Delivery</span>':''}${ubic?`<div class="card-dist">📡 a ${fmtDist(distKm(n))}</div>`:''}</div>
+                <div class="card-tit"><h3><a href="${urlLanding(n)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" style="color:inherit;text-decoration:none">${escHTML(nombreVisible(n.nombre))}</a></h3>${esDelivery(n)?'<span class="badge-del">🛵 Delivery</span>':''}${ubic?`<div class="card-dist">📡 a ${fmtDist(distKm(n))}</div>`:''}</div>
       </div>
       <div class="post-foto-wrap">
         ${fotos.length ? `<img class="post-foto" src="${escHTML(fotos[0].url)}" alt="${escHTML(nombreVisible(n.nombre))}" loading="lazy" draggable="false" onerror="this.style.display='none'">` : ''}
