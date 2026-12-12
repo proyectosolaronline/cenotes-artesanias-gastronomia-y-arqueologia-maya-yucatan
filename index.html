@@ -3541,7 +3541,22 @@ cargarNegocios();
       box.querySelector('#promoGrande').onclick = function(){ if(!arrastro) abrir(idx); };
       box.querySelector('#promoDesc').onclick = function(){ abrir(idx); };
     }
-    lista
+        lista = [];
+    var tn = (document.getElementById('buscador').value || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if(tn) idx = 0;
+    (window.negocios || negocios || []).forEach(function(n){
+      var fotos = (n.fotos || []).filter(function(f){ return f && f.url; });
+      if(!tn){
+        for(var i = 0; i < fotos.length; i++){ if(esPromo(fotos[i])){ lista.push({ n: n, f: fotos[i] }); break; } }  // 1 promoción por negocio
+        return;
+      }
+      var nom = nombreVisible(n.nombre).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      for(var j = 0; j < fotos.length; j++){
+        if(!esPromo(fotos[j])) continue;
+        var t = textos(fotos[j]), txt = (t.titulo + ' ' + t.desc).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if(txt.indexOf(tn) >= 0 || nom.indexOf(tn) >= 0) lista.push({ n: n, f: fotos[j] });
+      }
+    });
     box.classList.toggle('hay', lista.length > 0);
     if(/[?&]debug/.test(location.search)){
       var dbg = document.getElementById('promoDebug');
