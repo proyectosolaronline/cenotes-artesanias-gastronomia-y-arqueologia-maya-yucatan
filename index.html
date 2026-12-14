@@ -3674,6 +3674,48 @@ cargarNegocios();
   if(typeof renderizarGrid === 'function' && negocios && negocios.length) renderizarGrid();
 })();
 </script>
+<script>
+(function () {
+  var T = {
+    en: ['Read this page in English', 'Tap', 'Translate', 'Close'],
+    fr: ['Lire cette page en français', 'Touchez', 'Traduire', 'Fermer'],
+    de: ['Diese Seite auf Deutsch lesen', 'Tippe auf', 'Übersetzen', 'Schließen'],
+    it: ['Leggi questa pagina in italiano', 'Tocca', 'Traduci', 'Chiudi'],
+    pt: ['Ler esta página em português', 'Toque em', 'Traduzir', 'Fechar'],
+    ko: ['이 페이지를 한국어로 보기', '누르세요:', '번역', '닫기'],
+    ja: ['このページを日本語で読む', 'タップ:', '翻訳', '閉じる'],
+    zh: ['用中文阅读此页面', '点按', '翻译', '关闭'],
+    hi: ['यह पेज हिन्दी में पढ़ें', 'टैप करें', 'अनुवाद करें', 'बंद करें']
+  };
+  var t = T[(navigator.language || 'es').slice(0, 2)];
+  if (!t) return;
+  var ua = navigator.userAgent;
+  var menu = /CriOS/.test(ua) ? 'Chrome ⋯'
+    : /SamsungBrowser/.test(ua) ? 'Samsung Internet ≡'
+    : /iPhone|iPad/.test(ua) ? 'Safari aA'
+    : /Chrome/.test(ua) ? 'Chrome ⋮'
+    : '☰';
+  function crear(tag, texto, estilo) {
+    var e = document.createElement(tag);
+    e.textContent = texto;
+    e.style.cssText = estilo;
+    return e;
+  }
+  var boton = crear('button', '🌐', 'position:fixed;right:14px;bottom:14px;z-index:9500;width:56px;height:56px;border:0;border-radius:50%;background:#1D9E75;font-size:28px;box-shadow:0 4px 12px rgba(0,0,0,.4)');
+  var caja = crear('div', '', 'position:fixed;left:14px;right:14px;bottom:80px;z-index:9600;max-width:420px;margin:auto;padding:18px;border-radius:18px;background:#fff;color:#222;font:16px Arial,sans-serif;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.45)');
+  caja.translate = boton.translate = false;
+  boton.setAttribute('aria-label', t[0]);
+  var cerrar = crear('button', t[3], 'margin-top:12px;padding:10px 22px;border:0;border-radius:99px;background:#eee;color:#222;font-size:15px');
+  caja.appendChild(crear('b', t[0], 'display:block;font-size:18px;margin-bottom:8px'));
+  caja.appendChild(crear('p', t[1] + ' ' + menu + ' → ' + t[2], 'margin:0'));
+  caja.appendChild(cerrar);
+  caja.hidden = true;
+  boton.onclick = function () { caja.hidden = !caja.hidden; };
+  cerrar.onclick = function () { caja.hidden = true; };
+  document.body.appendChild(caja);
+  document.body.appendChild(boton);
+})();
+</script>
 
 </body>
 </html>
