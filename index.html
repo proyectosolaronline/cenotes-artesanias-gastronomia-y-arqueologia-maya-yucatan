@@ -3218,7 +3218,8 @@ setInterval(() => {
   if (document.hidden || document.querySelector('.modal-overlay.active')) return;
   postsVisibles.forEach(el => {
         if (!el._tocando && Date.now() - el._t >= SEGUNDOS_FOTO * 1000) cambiarFoto(el, 1);
-}, 500);
+  });
+  }, 500);
 
 function textoBusqueda(n){
   const fotosTxt = (n.fotos||[]).map(f => f && f.descripcion ? f.descripcion : '').join(' ');
