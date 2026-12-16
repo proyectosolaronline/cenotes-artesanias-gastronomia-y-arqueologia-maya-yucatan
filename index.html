@@ -1,4 +1,3 @@
-ver01
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -3529,7 +3528,7 @@ cargarNegocios();
     var box = document.getElementById('promoBox');
     if(!box){
       box = document.createElement('div'); box.id = 'promoBox';
-      box.innerHTML = '<h2 id="promoTit">🔥 Productos en promoción</h2><button type="button" id="promoOcultar">Ocultar promociones</button><p id="promoLbl"><span>🔥 Promociones disponibles · toca una foto para verla 🔥</span></p><div id="promoTira"></div><div id="promoCuerpo"><div id="promoArco"><button type="button" class="pa-flecha" id="paIzq" aria-label="Anterior">◀</button><button type="button" class="pa-flecha" id="paDer" aria-label="Siguiente">▶</button><button type="button" id="promoGrande" aria-label="Ver producto"><img alt=""><span class="pn-nom" id="promoGrandeNom"></span></button></div>
+      box.innerHTML = '<h2 id="promoTit">🔥 Productos en promoción</h2><button type="button" id="promoOcultar">Ocultar promociones</button><p id="promoLbl"><span>🔥 Promociones disponibles · toca una foto para verla 🔥</span></p><div id="promoTira"></div><div id="promoCuerpo"><div id="promoArco"><button type="button" class="pa-flecha" id="paIzq" aria-label="Anterior">◀</button><button type="button" class="pa-flecha" id="paDer" aria-label="Siguiente">▶</button><button type="button" id="promoGrande" aria-label="Ver producto"><img alt=""><span class="pn-nom" id="promoGrandeNom"></span></button></div><div id="promoDesc"></div></div>';
        var c = document.querySelector('.contenedor');
       c.parentNode.insertBefore(box, c);
       var arco = box.querySelector('#promoArco'), x0 = null;
@@ -3603,7 +3602,7 @@ cargarNegocios();
     r.onclick = cerrar;
     ir.onclick = function(){ window.open(urlLanding(x.n), '_blank'); };
     bt.appendChild(r); bt.appendChild(ir);
-    fi.appendChild(wi);
+        fi.appendChild(wi); fi.appendChild(cuerpo); fi.appendChild(bt);
    ov.classList.add('active'); pausa = Date.now() + 60000;
   }
   function cerrar(){ document.getElementById('modalPromo').classList.remove('active'); pausa = Date.now() + 8000; }
